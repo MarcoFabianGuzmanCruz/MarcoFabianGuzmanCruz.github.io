@@ -164,8 +164,6 @@
     setContact('github', github, new URL(github).pathname.replace(/^\//, '').replace(/\/$/, ''));
     document.querySelectorAll('.github-link').forEach((link) => { link.href = github; });
   }
-  const linkedin = safeHttpsUrl(config.linkedin);
-  if (linkedin) setContact('linkedin', linkedin, 'Ver perfil en LinkedIn');
 
   // La preparación comprueba el PDF real. HTTP y file:// conservan la misma descarga local.
   if (typeof config.cv === 'string' && /^assets\/docs\/[a-zA-Z0-9_-]+\.pdf$/.test(config.cv)) {
@@ -174,18 +172,17 @@
         link.href = config.cv;
         link.hidden = false;
       });
-      document.querySelectorAll('.cv-pending').forEach((element) => { element.hidden = true; });
       document.querySelector('[data-cv-description]').textContent = 'Conoce mi perfil y formación en formato PDF.';
       document.querySelector('#cv-status').textContent = 'Currículum disponible para descargar en PDF.';
     };
-    // El flag solo se emite al preparar una salida con un PDF válido.
+    // La configuración se verifica contra el PDF real antes de preparar el sitio.
     if (config.cvVerified === true) enableCv();
     else if (location.protocol !== 'file:') {
       fetch(config.cv).then(async (response) => {
         if (!response.ok) return;
         const bytes = new Uint8Array(await response.arrayBuffer());
         if (String.fromCharCode(...bytes.subarray(0, 5)) === '%PDF-') enableCv();
-      }).catch(() => { /* El espacio de CV permanece pendiente. */ });
+      }).catch(() => { /* Los enlaces locales del HTML siguen disponibles sin depender de la red. */ });
     }
   }
 
